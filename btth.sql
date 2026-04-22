@@ -1,19 +1,26 @@
-create database order_management;
-use order_management;
-create table orders(
-	order_id int auto_increment primary key,
-    order_name varchar(200) not null,
-    total_amount decimal (18,2) default 0,
-    status enum('CANCELLED', 'COMPLETED'),
-    user_id int,
-    note varchar(500) not null
+create database star_rating;
+use star_rating;
+create table users(
+	user_id int auto_increment primary key,
+    user_name varchar(100) not null
 );
-select order_id, order_name, total_amount, status, user_id, note,
-case 
-	when total_amount > 4000000 then 'Nguy hiểm'
-    else 'Bình thường'
-    end as Alert_Level
-from orders
-where (total_amount between 2000000 and 5000000 and status <> 'CANCELLED') and (note like '%gấp%' or used_id is null)
-order by total_amount DESC
-limit 20 offset 60;
+create table hotels(
+	hotel_id int auto_increment primary key,
+    hotel_evaluate tinyint 
+);
+create table bookings(
+	booking_id int auto_increment primary key,
+    status enum('Completed', 'Cancelled'),
+    total_price decimal(20,2) check(total_price >= 0),
+    user_id int,
+    hotel_id int,
+    foreign key (user_id) references users(user_id),
+    foreign key (hotel_id) references hotels(hotel_id)
+);
+select users.user_name, hotels.hotel_evaluate, sum(bookings.total_price)
+from users 
+join bookings on bookings.user_id = users.users_id
+join hotels on hotels.hotel_id = bookings.hotel_id
+group by hotels.hotel_evaluate, users.users_name
+having total_price > 50000000
+order by hotels.hotel_eveluate desc, bookings.total_price desc;
